@@ -7,21 +7,45 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "fonticon-fontawesome5"
+version = "5.15.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/43/288b827f7891387098e4ca41843cdf5cdde11355b72a0220fd9e6fbad3af/fonticon-fontawesome5-5.15.4.tar.gz", hash = "sha256:4ce06b3bf0169dceede72ddd07d92b0d7476e8b47f452fe4b1bde8f0423b7adb", size = 556893, upload-time = "2022-03-08T20:44:45.06Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c4/42/d733ddfaec3a136c7073a5ccfb9ee1bb0d6f9fb85bc063ba58ca6e0c36f1/fonticon_fontawesome5-5.15.4-py2.py3-none-any.whl", hash = "sha256:f30eb8a14caa8f5f321faa4a1592443c7f0b999604dffc4440c36d863e8d9663", size = 562599, upload-time = "2022-03-08T20:44:43.183Z" },
+]
+
+[[package]]
+name = "fonticon-materialdesignicons7"
+version = "7.2.96"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/eb/92/749e69a86c5c97197daa28ad0532e075d27f33469a7126dc52701395cb9f/fonticon_materialdesignicons7-7.2.96.tar.gz", hash = "sha256:151c800658635d1da6f168ebb808db19f97288e1f9a9a743947854a3f1690e8a", size = 634663, upload-time = "2023-04-17T17:15:28.159Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1a/01/64d00d540a316169e72ac45d96427b593a2caa2195e949bebd9ff54816de/fonticon_materialdesignicons7-7.2.96-py3-none-any.whl", hash = "sha256:187191b5e9e58c397396d876a6cea9f0a935b26f22056b1605ef6ad7808ffa1d", size = 633252, upload-time = "2023-04-17T17:15:26.145Z" },
+]
+
+[[package]]
 name = "footman"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "fonticon-fontawesome5" },
+    { name = "fonticon-materialdesignicons7" },
     { name = "pyside6" },
     { name = "qtawesome" },
     { name = "qtpy" },
+    { name = "shotgun-api3" },
     { name = "superqt" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "fonticon-fontawesome5", specifier = ">=5.15.4" },
+    { name = "fonticon-materialdesignicons7", specifier = ">=7.2.96" },
     { name = "pyside6", specifier = ">=6.10.0" },
     { name = "qtawesome", specifier = ">=1.4.0" },
     { name = "qtpy", specifier = ">=2.4.3" },
+    { name = "shotgun-api3", git = "https://github.com/shotgunsoftware/python-api.git" },
     { name = "superqt", specifier = ">=0.7.6" },
 ]
 
@@ -126,6 +150,11 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/11/30/e4624a7e3f0dc9796b701079b77defcce0d32d1afc86bb1d0df04bc3d9e2/shiboken6-6.10.0-cp39-abi3-win_amd64.whl", hash = "sha256:0bc5631c1bf150cbef768a17f5f289aae1cb4db6c6b0c19b2421394e27783717", size = 1234227, upload-time = "2025-10-08T09:49:12.774Z" },
     { url = "https://files.pythonhosted.org/packages/dd/e5/0ab862005ea87dc8647ba958a3099b3b0115fd6491c65da5c5a0f6364db1/shiboken6-6.10.0-cp39-abi3-win_arm64.whl", hash = "sha256:dfc4beab5fec7dbbebbb418f3bf99af865d6953aa0795435563d4cbb82093b61", size = 1794775, upload-time = "2025-10-08T09:49:14.641Z" },
 ]
+
+[[package]]
+name = "shotgun-api3"
+version = "3.9.0"
+source = { git = "https://github.com/shotgunsoftware/python-api.git#03811c10914710b60934c0095444abbaafa70a91" }
 
 [[package]]
 name = "superqt"

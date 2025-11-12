@@ -47,10 +47,10 @@ class ThumbnailProvider(QtCore.QObject):
         logger.info("ThumbnailProvider stopped.")
 
     def getThumbnail(self, item: "GalleryItem") -> QtGui.QPixmap:
-        if item.unique_key in self._cache:
-            return self._cache[item.unique_key]
+        if item.id in self._cache:
+            return self._cache[item.id]
         
-        self._cache[item.unique_key] = self._loading_pixmap
+        self._cache[item.id] = self._loading_pixmap
 
         with self._queue_lock:
             self._dequeue.append(item)        
@@ -85,15 +85,15 @@ class ThumbnailProvider(QtCore.QObject):
 
         except Exception:
             logger.exception(f"Failed to load local thumbnail: {item.thumbnail_url}")
-            self._sendErrorToMainThread(item.unique_key)
+            self._sendErrorToMainThread(item.id)
             return
         
         image = QtGui.QImage.fromData(data)
         
         if image.isNull():
-            self._sendErrorToMainThread(item.unique_key)
+            self._sendErrorToMainThread(item.id)
         else:
-            self._buildPixmapInMainThread(item.unique_key, image)
+            self._buildPixmapInMainThread(item.id, image)
 
     def _processRemoteItem(self, item: "GalleryItem") -> None:
         try:
@@ -101,14 +101,14 @@ class ThumbnailProvider(QtCore.QObject):
                 data = response.read()
         
         except Exception:
-            self._sendErrorToMainThread(item.unique_key)
+            self._sendErrorToMainThread(item.id)
             return
         
         image = QtGui.QImage.fromData(data)
         if image.isNull():
-            self._sendErrorToMainThread(item.unique_key)
+            self._sendErrorToMainThread(item.id)
         else:
-            self._buildPixmapInMainThread(item.unique_key, image)
+            self._buildPixmapInMainThread(item.id, image)
 
     def _buildPixmapInMainThread(self, unique_key: str, image: QtGui.QImage) -> None:
         QtCore.QMetaObject.invokeMethod(

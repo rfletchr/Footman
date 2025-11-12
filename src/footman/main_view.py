@@ -1,5 +1,5 @@
 import logging
-from qtpy import QtWidgets, QtCore, QtGui
+from qtpy import QtWidgets, QtCore
 
 from footman.gallery import GalleryView, GalleryController
 from footman.movie_player import MovieView, MovieController

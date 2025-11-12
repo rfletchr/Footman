@@ -6,7 +6,7 @@ class GalleryItem(typing.NamedTuple):
     label: str
     thumbnail_url: QtCore.QUrl
     source_url: QtCore.QUrl
-    unique_key: str
+    id: str
 
 
 class GalleryModel(QtCore.QAbstractListModel):
@@ -30,7 +30,7 @@ class GalleryModel(QtCore.QAbstractListModel):
     def addItem(self, item: GalleryItem) -> None:
         self.beginInsertRows(QtCore.QModelIndex(), len(self._items), len(self._items))
         self._items.append(item)
-        self._key_to_index[item.unique_key] = len(self._items) - 1
+        self._key_to_index[item.id] = len(self._items) - 1
         self.endInsertRows()
 
     def itemFromIndex(self, index: QtCore.QModelIndex) -> typing.Optional[GalleryItem]:

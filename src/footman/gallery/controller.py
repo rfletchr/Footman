@@ -31,7 +31,7 @@ class GalleryController(QtCore.QObject):
             label=os.path.basename(movie_path),
             thumbnail_url=QtCore.QUrl.fromLocalFile(thumbnail_path),
             source_url=QtCore.QUrl.fromLocalFile(movie_path),
-            unique_key=movie_path
+            id=movie_path
         )
         self.model.addItem(item)
        
