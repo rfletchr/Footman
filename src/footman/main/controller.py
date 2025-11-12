@@ -1,3 +1,4 @@
+import os
 import shotgun_api3
 from qtpy import QtGui, QtWidgets, QtCore, QtNetwork
 
@@ -26,10 +27,17 @@ class MainController(QtCore.QObject):
             parent=self,
         )
 
+        cache_root = QtCore.QStandardPaths.writableLocation(
+            QtCore.QStandardPaths.StandardLocation.CacheLocation
+        )
+        cache_path = QtCore.QDir(cache_root).filePath("thumbnails")
+        os.makedirs(cache_path, exist_ok=True)
+
         self.asset_controller = AssetController(
             base_filters,
             shotgun,
             network_manager,
+            cache_path,
             view=self.view.assetView(),
             parent=self,
         )
@@ -38,31 +46,31 @@ class MainController(QtCore.QObject):
 
         self.__checked_tag_ids = []
         self.__query_string = ""
-        self.__query_timer = QtCore.QTimer(self)
-        self.__page = 0
-        self.__max_pages = 0
 
         self.tag_controller.checkedTagsChanged.connect(self.onCheckedTagsChanged)
         self.asset_controller.queryStringChanged.connect(self.onQueryStringChanged)
 
     def onCheckedTagsChanged(self, tag_ids: list) -> None:
-        self.__page = 0
         self.__checked_tag_ids = tag_ids
-        self.__query_timer.singleShot(1000, self.updateAssets)
+        self.updateAssets()
 
     def onQueryStringChanged(self, query: str) -> None:
-        self.__page = 0
         self.__query_string = query
-        self.__query_timer.singleShot(1000, self.updateAssets)
-
+        self.updateAssets()
+        
     def updateAssets(self) -> None:
         self.asset_controller.model.setQuery(
             query=self.__query_string,
             tag_ids=self.__checked_tag_ids,
         )
+        self.asset_controller.resetViewScroll()
+
 
     def show(self) -> None:
         self.view.show()
+
+    def shutdown(self) -> None:
+        self.asset_controller.shutdown()
 
 
 if __name__ == "__main__":
@@ -85,3 +93,4 @@ if __name__ == "__main__":
     controller.show()
 
     app.exec()
+    controller.shutdown()

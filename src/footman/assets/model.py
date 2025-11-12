@@ -78,9 +78,20 @@ class AssetLibraryModel(QtCore.QAbstractListModel):
         self.beginResetModel()
         self._versions.clear()
         self._thumbnails.clear()
+        self._id_to_index.clear()
         self.endResetModel()
         self.fetch()
 
+    def setThumbnail(self, entity_id: int, image: QtGui.QImage) -> None:
+        
+        if entity_id not in self._id_to_index:
+            return
+
+        index = self._id_to_index[entity_id]
+        pixmap = QtGui.QPixmap.fromImage(image)
+        self._thumbnails[index] = pixmap
+        model_index = self.index(index)
+        self.dataChanged.emit(model_index, model_index, [QtCore.Qt.ItemDataRole.DecorationRole])
 
     def fetchNextPage(self):
         if self._page + 1 < self._page_count:
@@ -96,13 +107,10 @@ class AssetLibraryModel(QtCore.QAbstractListModel):
             limit=self._limit,
             page=self._page,
         )
-
       
-        start_index = len(self._versions) - 1
-        
-        self.beginInsertRows(
-            QtCore.QModelIndex(), start_index + 1, start_index + len(entities) 
-        )
+        start_index = len(self._versions)
+        end_index = start_index + len(entities) - 1
+        self.beginInsertRows(QtCore.QModelIndex(), start_index, end_index)
 
         for entity in entities:
             index = len(self._versions)
@@ -110,45 +118,11 @@ class AssetLibraryModel(QtCore.QAbstractListModel):
             self._thumbnails.append(None)
             self._id_to_index[entity["id"]] = index
 
-            image_url = entity["image"]
-            if not image_url:
-                continue
-
-            request = QtNetwork.QNetworkRequest(QtCore.QUrl(image_url))
-            reply = self.network_manager.get(request)
-            reply.setProperty("index", index)
-            reply.setProperty("generation", self._generation)
-            reply.finished.connect(self.onThumbnailReady)
-
+            if image_url:= entity.get("image", None):
+                self.requestThumbnail.emit(entity["id"], image_url)
 
         self.endInsertRows()
         self.working.emit(False)
-
-    def onThumbnailReady(self):
-        reply: QtNetwork.QNetworkReply = self.sender()
-        if reply.error() != QtNetwork.QNetworkReply.NetworkError.NoError:
-            reply.deleteLater()
-            return
-
-        index = reply.property("index")
-        generation = reply.property("generation")
-
-        if generation != self._generation:
-            reply.deleteLater()
-            return
-
-        image_data = reply.readAll()
-
-        pixmap = QtGui.QPixmap()
-        pixmap.loadFromData(image_data)
-        self._thumbnails[index] = pixmap
-
-        self.dataChanged.emit(
-            self.index(index),
-            self.index(index),
-            [QtCore.Qt.ItemDataRole.DecorationRole],
-        )
-        reply.deleteLater()
 
     def rowCount(self, parent: QtCore.QModelIndex = QtCore.QModelIndex()) -> int:
         return len(self._versions)
@@ -197,50 +171,6 @@ class AssetLibraryModel(QtCore.QAbstractListModel):
     def flags(self, index):
         return super().flags(index) | QtCore.Qt.ItemFlag.ItemIsDragEnabled
 
-
-class ThumbnailProvider(QtCore.QObject):
-    imageReady = QtCore.Signal(int, QtGui.QImage)
-
-    def __init__(
-        self,
-        cache_path: str,
-        network_manager: QtNetwork.QNetworkAccessManager,
-        parent: QtCore.QObject = None,
-    ):
-        super().__init__(parent)
-        self.network_manager = network_manager
-        self.cache_path = cache_path
-        
-    def requestThumbnail(self, entity_id:int, url:str ) -> None:
-        cache_path = os.path.join(self.cache_path, f"{entity_id}_thumbnail.png")
-
-        if os.path.exists(cache_path):
-            image = QtGui.QImage(cache_path)
-            self.imageReady.emit(entity_id, image)
-            return
-        request = QtNetwork.QNetworkRequest(QtCore.QUrl(url))
-        reply = self.network_manager.get(request)
-        reply.setProperty("entity_id", entity_id)
-        reply.setProperty("cache_path", cache_path)
-        reply.finished.connect(self.onThumbnailDownloaded)
-
-    def onThumbnailDownloaded(self):
-        reply: QtNetwork.QNetworkReply = self.sender()
-        if reply.error() != QtNetwork.QNetworkReply.NetworkError.NoError:
-            reply.deleteLater()
-            return
-
-        entity_id = reply.property("entity_id")
-        cache_path = reply.property("cache_path")
-
-        image_data = reply.readAll()
-
-        image = QtGui.QImage()
-        image.loadFromData(image_data)
-        image.save(cache_path)
-
-        self.imageReady.emit(entity_id, image)
-        reply.deleteLater()
 
 
 

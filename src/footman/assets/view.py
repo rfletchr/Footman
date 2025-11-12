@@ -79,10 +79,13 @@ class AssetLibraryView(QtWidgets.QWidget):
 
         self.columns_count_spinbox.valueChanged.connect(self.calculateGridSize)
         self.icon_view.nextPageRequested.connect(self.nextPageRequested)
-        self.search_bar.textChanged.connect(self.queryStringChanged)
+        self.search_bar.editingFinished.connect(self.onEditingFinished)
 
         self.setMinimumWidth(640)
 
+    def onEditingFinished(self) -> None:
+        query = self.search_bar.text()
+        self.queryStringChanged.emit(query)
 
     def calculateGridSize(self) -> None:
         columns = self.columns_count_spinbox.value()
@@ -99,7 +102,6 @@ class AssetLibraryView(QtWidgets.QWidget):
         self.icon_view_delegate.setCellSize(QtCore.QSize(grid_width, grid_height))
         self.icon_view.setGridSize(QtCore.QSize(grid_width, grid_height))
 
-
     def setModel(self, model: QtGui.QStandardItemModel) -> None:
         self.icon_view.setModel(model)
 
@@ -110,6 +112,9 @@ class AssetLibraryView(QtWidgets.QWidget):
     def show(self) -> None:
         self.calculateGridSize()
         super().show()
+
+    def resetScrollPosition(self) -> None:
+        self.icon_view.verticalScrollBar().setValue(0)
 
     
 
